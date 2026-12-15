@@ -191,7 +191,7 @@ const onKeydown = (e: KeyboardEvent) => {
     showSearch.value = !showSearch.value;
     return;
   } else if (e.key.toLowerCase() === 'h') {
-    e.preventDefault();
+    if (isTyping(e)) return;
     showShortcutsPanel.value = !showShortcutsPanel.value;
     return;
   } else if (e.key === '1' || e.key === '&') {
@@ -312,7 +312,7 @@ onBeforeUnmount(() => {
         <span class="sm:hidden">Réinitialiser les filtres</span>
       </button>
     </div>
-    <div class="flex flex-col grow">
+    <div class="flex flex-col grow mb-16">
       <template v-if="tasksFiltered.length > 0">
         <section
           v-for="section in sections"
