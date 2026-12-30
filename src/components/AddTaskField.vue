@@ -137,6 +137,7 @@ const onKeydown = (e: KeyboardEvent) => {
       @blur="trigger = null"
       :placeholder
       id="add_task_name"
+      autocomplete="off"
     />
     <input type="date" class="input w-28" v-model="date" id="add_task_date" />
   </div>

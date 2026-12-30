@@ -11,6 +11,7 @@ import { colors, types, type Task } from '@/types/todolist';
 import {
   IconArrowDown,
   IconArrowUp,
+  IconCalendarWeek,
   IconCopy,
   IconFolder,
   IconFolderOpen,
@@ -27,6 +28,7 @@ import {
 import { storeToRefs } from 'pinia';
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
+import CalendarModal from './components/CalendarModal.vue';
 import EditCategoryModal from './components/EditCategoryModal.vue';
 
 initAuth();
@@ -64,9 +66,9 @@ const color = ref(colors[0]!.id);
 const categoryId = ref();
 const tagsIds = ref([]);
 const showSearch = ref<boolean>(true);
-const showShortcutsPanel = ref<boolean>(false);
 const editTaskModal = ref();
 const editCategoryModal = ref();
+const calendarModal = ref();
 
 const handleSubmit = () => {
   switch (currentTypeId.value) {
@@ -174,39 +176,9 @@ const handleEditCategory = () => {
   menu.close();
 };
 
-const isTyping = (e: KeyboardEvent) => {
-  const t = e.target as HTMLElement;
-  return ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName) || t.isContentEditable;
-};
-
-const onKeydown = (e: KeyboardEvent) => {
-  // const mod = e.ctrlKey || e.metaKey;
-
-  if (e.key.toLowerCase() === 'k') {
-    e.preventDefault();
-    if (showSearch.value) {
-      search.value = '';
-      tagFilter.value = null;
-    }
-    showSearch.value = !showSearch.value;
-    return;
-  } else if (e.key.toLowerCase() === 'h') {
-    if (isTyping(e)) return;
-    showShortcutsPanel.value = !showShortcutsPanel.value;
-    return;
-  } else if (e.key === '1' || e.key === '&') {
-    if (isTyping(e)) return;
-    currentTypeId.value = 'task';
-    return;
-  } else if (e.key === '2' || e.key === 'é') {
-    if (isTyping(e)) return;
-    currentTypeId.value = 'tag';
-    return;
-  } else if (e.key === '3' || e.key === '"') {
-    if (isTyping(e)) return;
-    currentTypeId.value = 'category';
-    return;
-  }
+const handleCalendar = () => {
+  calendarModal.value?.open();
+  // menu.close();
 };
 
 const completedPc = (sectionId: string) => {
@@ -216,11 +188,9 @@ const completedPc = (sectionId: string) => {
 };
 
 onMounted(() => {
-  window.addEventListener('keydown', onKeydown);
   window.addEventListener('closeContextMenu', resetActiveMenuItem);
 });
 onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown);
   window.removeEventListener('closeContextMenu', resetActiveMenuItem);
 });
 </script>
@@ -241,8 +211,8 @@ onBeforeUnmount(() => {
               name = '';
             "
           >
-            <component :is="type.icon" v-if="type.icon" class="size-4" />
-            {{ type.name }}
+            <component :is="type.icon" v-if="type.icon" class="size-5" />
+            <span class="inline lg:hidden">{{ type.name }}</span>
           </button>
         </div>
       </div>
@@ -274,10 +244,22 @@ onBeforeUnmount(() => {
         </button>
       </form>
 
-      <button class="btn btn-primary btn-square" v-if="false">
-        <IconSearch class="size-5" />
-      </button>
-      <AuthButton />
+      <div class="flex gap-2 justify-between">
+        <div class="flex gap-2">
+          <button
+            class="btn btn-square"
+            @click="showSearch = !showSearch"
+            :class="{ 'btn-secondary': showSearch }"
+          >
+            <IconSearch class="size-5" />
+          </button>
+          <button class="btn btn-square" @click="handleCalendar">
+            <IconCalendarWeek class="size-6" stroke="1.5" />
+          </button>
+        </div>
+
+        <AuthButton />
+      </div>
     </div>
   </header>
 
@@ -521,35 +503,5 @@ onBeforeUnmount(() => {
 
   <EditTaskModal ref="editTaskModal" />
   <EditCategoryModal ref="editCategoryModal" />
-
-  <div
-    class="card card-xs bg-base-100 border border-base-300 fixed bottom-4 left-4 cursor-pointer"
-    @click="showShortcutsPanel = !showShortcutsPanel"
-    :class="{
-      'w-46': showShortcutsPanel,
-      'w-9': !showShortcutsPanel,
-    }"
-  >
-    <div class="card-body" v-if="showShortcutsPanel">
-      <div class="card-title">Raccourcis</div>
-      <div class="flex gap-1 items-center"><kbd class="kbd kbd-xs">1</kbd> Ajouter des tâches</div>
-      <div class="flex gap-1 items-center">
-        <kbd class="kbd kbd-xs">2</kbd> Ajouter des étiquettes
-      </div>
-      <div class="flex gap-1 items-center">
-        <kbd class="kbd kbd-xs">3</kbd> Ajouter des catégories
-      </div>
-      <div class="flex gap-1 items-center">
-        <kbd class="kbd kbd-xs">K</kbd> Afficher/Masquer les filtres
-      </div>
-      <div class="flex gap-1 items-center">
-        <kbd class="kbd kbd-xs">H</kbd> Afficher/Masquer ce panneau
-      </div>
-    </div>
-    <div class="card-body" v-else>
-      <div>
-        <kbd class="kbd kbd-xs">H</kbd>
-      </div>
-    </div>
-  </div>
+  <CalendarModal ref="calendarModal" />
 </template>
